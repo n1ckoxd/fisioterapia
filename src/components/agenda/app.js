@@ -1,4 +1,4 @@
-// Agenda de pacientes de Fisiosphere: vistas por día, semana, pacientes y cuentas del mes,
+// Agenda de pacientes de Fisiosphere: vistas por día, semana, mes, pacientes y cuentas del mes,
 // con horario fijo semanal y lo que pagan y se gasta en pasajes en cada sesión.
 // La pantalla se arma aquí con HTML; los datos los lee y guarda `almacen` (ver almacen.js).
 // Todo dato escrito por una persona pasa por esc() antes de entrar al HTML.
@@ -23,6 +23,7 @@ const ESQUELETO = `
     <nav class="tabs" aria-label="Vistas">
       <button type="button" data-v="dia" aria-pressed="false">Día</button>
       <button type="button" data-v="semana" aria-pressed="true">Semana</button>
+      <button type="button" data-v="mes" aria-pressed="false">Mes</button>
       <button type="button" data-v="pacientes" aria-pressed="false">Pacientes</button>
       <button type="button" data-v="cuentas" aria-pressed="false">Cuentas</button>
     </nav>
@@ -103,7 +104,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
   const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
   const H = 52;
-  const VISTAS = ['dia', 'semana', 'pacientes', 'cuentas'];
+  const VISTAS = ['dia', 'semana', 'mes', 'pacientes', 'cuentas'];
   const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   const DIASL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
@@ -362,12 +363,59 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     return `<div class="wk" style="--n:${n}"><div class="wk-h"><div></div>${cab}</div><div class="wk-b"><div class="hrs" style="height:${alto}px">${horas}</div>${cols}</div></div>`;
   }
 
+  const itemLista = c => { const p = P.get(c.pid); return `<li><button type="button" class="wl-it ${c.estado}" data-id="${esc(c.id)}" data-f="${c.fecha}" style="${tinte(p?.color)}"><span class="h">${h12(c.hora)}</span><b><span class="dot"></span>${esc(nom(c))}</b>${badge(c.estado)}<small>${esc(p?.distrito || '')}</small></button></li>`; };
   function vLista(dias, items) {
     const t = hoy();
     return `<div class="wl">${dias.map((f, i) => {
       const its = items[i];
-      return `<section class="wl-d${f === t ? ' hoy' : ''}"><button type="button" class="wl-h" data-ir="${f}"><b>${cap(DIASL[i])} ${pd(f).getDate()}${f === t ? ' · hoy' : ''}</b><span>${citasTxt(cuenta(its)) || 'Libre'}</span></button>${its.length ? `<ul>${its.map(c => { const p = P.get(c.pid); return `<li><button type="button" class="wl-it ${c.estado}" data-id="${esc(c.id)}" data-f="${f}" style="${tinte(p?.color)}"><span class="h">${h12(c.hora)}</span><b><span class="dot"></span>${esc(nom(c))}</b>${badge(c.estado)}<small>${esc(p?.distrito || '')}</small></button></li>`; }).join('')}</ul>` : ''}</section>`;
+      return `<section class="wl-d${f === t ? ' hoy' : ''}"><button type="button" class="wl-h" data-ir="${f}"><b>${cap(DIASL[i])} ${pd(f).getDate()}${f === t ? ' · hoy' : ''}</b><span>${citasTxt(cuenta(its)) || 'Libre'}</span></button>${its.length ? `<ul>${its.map(itemLista).join('')}</ul>` : ''}</section>`;
     }).join('')}</div>`;
+  }
+
+  /* ---------- mes: calendario con todas las citas ---------- */
+  const porMes = v => v === 'mes' || v === 'cuentas';
+  const diasMes = mes => { const out = []; for (let f = `${mes}-01`; f.startsWith(mes); f = addD(f, 1)) out.push(f); return out; };
+  /* el día elegido dentro del mes que se ve: en el celular, sus citas van debajo del calendario */
+  const diaSel = () => {
+    if (st.dia.startsWith(st.mes)) return st.dia;
+    if (st.mes === hoy().slice(0, 7)) return hoy();
+    const f = `${st.mes}-01`;
+    return dow(f) === 7 ? addD(f, 1) : f; // si el mes empieza en domingo, el lunes 2
+  };
+  const etiqueta = c => `${nom(c)}, ${h12(c.hora)}${c.estado !== 'pendiente' ? ', ' + ESTADOS[c.estado].toLowerCase() : ''}`;
+  /* después de agendar o mover una cita, la vista va a su fecha */
+  const seguir = f => { st.dia = f; st.sem = lunes(f); if (st.vista === 'mes') st.mes = f.slice(0, 7); };
+
+  function vMes() {
+    const t = hoy(), ds = diasMes(st.mes), ult = ds[ds.length - 1], dias = [];
+    for (let f = lunes(ds[0]); f <= addD(ult, 7 - dow(ult)); f = addD(f, 1)) dias.push(f);
+    const items = new Map(dias.map(f => [f, itemsDia(f)]));
+    // Como en la semana, el domingo solo aparece si ese mes hay citas en domingo.
+    const n = dias.some(f => dow(f) === 7 && (items.get(f).length || f === t)) ? 7 : 6;
+    let visibles = n === 7 ? dias : dias.filter(f => dow(f) !== 7);
+    // Si el mes empieza en domingo y no se muestra, la primera fila sería toda del mes anterior.
+    if (n === 6 && dow(ds[0]) === 7) visibles = visibles.slice(6);
+    const clase = f => `${f.startsWith(st.mes) ? '' : ' fuera'}${f === t ? ' hoy' : ''}`;
+    const cab = largo => `<div class="mes-h" aria-hidden="true">${DIAS.slice(0, n).map(d => `<span>${largo ? d : d.charAt(0)}</span>`).join('')}</div>`;
+
+    if (mqAng.matches) {
+      // En el celular: puntitos de color por cita y, debajo, la lista del día que tocaste.
+      const sel = diaSel(), its = items.get(sel) || itemsDia(sel);
+      const celdas = visibles.map(f => {
+        const vivas = items.get(f).filter(c => c.estado !== 'cancelada');
+        const pts = vivas.slice(0, 4).map(c => `<i style="${tinte(P.get(c.pid)?.color)}"></i>`).join('') + (vivas.length > 4 ? '<i class="mas"></i>' : '');
+        return `<button type="button" class="mc${clase(f)}${f === sel ? ' sel' : ''}" data-dia="${f}" aria-pressed="${f === sel}" aria-label="${fLarga(f)}${vivas.length ? ', ' + citasTxt(vivas.length) : ''}"><b>${pd(f).getDate()}</b><span class="pts">${pts}</span></button>`;
+      }).join('');
+      return `<div class="mes cel" style="--n:${n}">${cab(false)}<div class="mes-b">${celdas}</div></div>
+      <div class="wl mes-dia"><section class="wl-d${sel === t ? ' hoy' : ''}"><div class="wl-h"><b>${cap(fLarga(sel))}${sel === t ? ' · hoy' : ''}</b><span>${citasTxt(cuenta(its)) || 'Libre'}</span></div>${its.length ? `<ul>${its.map(itemLista).join('')}</ul>` : ''}<div class="bts"><button type="button" class="btn sm" data-ir="${sel}">Ver el día</button><button type="button" class="btn sm" data-add="${sel}">${ico('mas')}Agregar cita</button></div></section></div>`;
+    }
+
+    const chip = c => `<button type="button" class="me ${c.estado}" data-id="${esc(c.id)}" data-f="${c.fecha}" style="${tinte(P.get(c.pid)?.color)}" aria-label="${esc(etiqueta(c))}" title="${esc(etiqueta(c))}">${c.estado === 'atendida' ? ico('ok') : '<span class="dot"></span>'}<span class="h">${h12(c.hora).slice(0, -3)}</span><span class="n">${esc(corto(nom(c)))}</span></button>`;
+    const celdas = visibles.map(f => {
+      const its = items.get(f), vis = its.length > 5 ? its.slice(0, 4) : its, k = cuenta(its);
+      return `<div class="md${clase(f)}" data-f="${f}" data-nueva="${f}"><button type="button" class="mn" data-ir="${f}" aria-label="Ver el ${fLarga(f)}${k ? ', ' + citasTxt(k) : ''}">${pd(f).getDate()}</button>${vis.map(chip).join('')}${its.length > vis.length ? `<button type="button" class="vermas" data-ir="${f}">+${its.length - vis.length} más</button>` : ''}</div>`;
+    }).join('');
+    return `<div class="mes" style="--n:${n}">${cab(true)}<div class="mes-b">${celdas}</div></div>`;
   }
 
   function tarjeta(c, sig) {
@@ -488,25 +536,25 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
   function resumen() {
     if (st.vista === 'cuentas') return '';
     if (st.vista === 'pacientes') { const n = [...P.values()].filter(p => p.activo).length; return n ? `${n} paciente${n === 1 ? '' : 's'} activo${n === 1 ? '' : 's'}` : ''; }
-    const ds = st.vista === 'dia' ? [st.dia] : [...Array(7)].map((_, i) => addD(st.sem, i));
+    const ds = st.vista === 'dia' ? [st.dia] : st.vista === 'mes' ? diasMes(st.mes) : [...Array(7)].map((_, i) => addD(st.sem, i));
     const its = ds.flatMap(itemsDia).filter(c => c.estado !== 'cancelada');
-    if (!its.length) return st.vista === 'dia' ? '' : 'Semana libre';
+    if (!its.length) return st.vista === 'dia' ? '' : st.vista === 'mes' ? 'Mes libre' : 'Semana libre';
     const at = its.filter(c => c.estado === 'atendida').length, fa = its.filter(c => c.estado === 'falto').length;
     return citasTxt(its.length) + (at ? ` · ${at} atendida${at === 1 ? '' : 's'}` : '') + (fa ? ` · ${fa} faltó` : '');
   }
 
   function barra() {
-    const v = st.vista, pac = v === 'pacientes', cue = v === 'cuentas';
+    const v = st.vista, pac = v === 'pacientes', cue = v === 'cuentas', mes = porMes(v);
     $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     $('#nav').hidden = pac;
     $('#buscarW').hidden = !pac;
     $('#nuevaCita').hidden = pac || cue;
     $('#nuevoPac').hidden = !pac;
     $('#nuevaCita').disabled = $('#nuevoPac').disabled = !st.listo;
-    $('#rangoT').textContent = v === 'dia' ? cap(fLarga(st.dia)) + (st.dia === hoy() ? ' · hoy' : '') : cue ? cap(mesTxt(st.mes)) : rangoSem(st.sem);
-    $('#ir').value = v === 'dia' ? st.dia : cue ? `${st.mes}-01` : st.sem;
-    $('#prev').setAttribute('aria-label', v === 'dia' ? 'Día anterior' : cue ? 'Mes anterior' : 'Semana anterior');
-    $('#next').setAttribute('aria-label', v === 'dia' ? 'Día siguiente' : cue ? 'Mes siguiente' : 'Semana siguiente');
+    $('#rangoT').textContent = v === 'dia' ? cap(fLarga(st.dia)) + (st.dia === hoy() ? ' · hoy' : '') : mes ? cap(mesTxt(st.mes)) : rangoSem(st.sem);
+    $('#ir').value = v === 'dia' ? st.dia : v === 'mes' ? diaSel() : cue ? `${st.mes}-01` : st.sem;
+    $('#prev').setAttribute('aria-label', v === 'dia' ? 'Día anterior' : mes ? 'Mes anterior' : 'Semana anterior');
+    $('#next').setAttribute('aria-label', v === 'dia' ? 'Día siguiente' : mes ? 'Mes siguiente' : 'Semana siguiente');
     $('#stats').textContent = st.listo ? resumen() : '';
   }
 
@@ -517,7 +565,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     const vacio = st.listo && !P.size && !hayCitas();
     $('#vacio').hidden = !vacio;
     if (!st.listo) { main.innerHTML = st.modo === 'error' ? '' : '<div class="cargando">Cargando tu agenda…</div>'; return; }
-    main.innerHTML = vacio ? '' : st.vista === 'pacientes' ? vPacientes() : st.vista === 'cuentas' ? vCuentas() : st.vista === 'dia' ? vDia() : vSemana();
+    main.innerHTML = vacio ? '' : st.vista === 'pacientes' ? vPacientes() : st.vista === 'cuentas' ? vCuentas() : st.vista === 'mes' ? vMes() : st.vista === 'dia' ? vDia() : vSemana();
   }
   function aviso(msg) { const a = $('#aviso'); a.textContent = msg; a.hidden = !msg; }
   let tT = 0;
@@ -533,13 +581,15 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
   /* ---------- navegación ---------- */
   function ver(v) {
     if (!VISTAS.includes(v)) return;
-    // Las cuentas abren en el mes que estabas viendo; al volver al calendario se va a ese mes.
-    if (v === 'cuentas' && (st.vista === 'dia' || st.vista === 'semana')) st.mes = (st.vista === 'dia' ? st.dia : addD(st.sem, 3)).slice(0, 7);
-    if (st.vista === 'cuentas' && (v === 'dia' || v === 'semana') && (v === 'dia' ? st.dia : addD(st.sem, 3)).slice(0, 7) !== st.mes) {
+    const calendario = x => x === 'dia' || x === 'semana';
+    if ((v === 'dia' || v === 'mes') && st.vista === 'semana' && lunes(st.dia) !== st.sem) st.dia = lunes(hoy()) === st.sem ? hoy() : st.sem;
+    // El mes y las cuentas abren en el mes que estabas viendo; al volver al día o la semana se va a ese mes.
+    if (porMes(v) && calendario(st.vista)) st.mes = (st.vista === 'dia' ? st.dia : addD(st.sem, 3)).slice(0, 7);
+    if (st.vista === 'mes' && calendario(v)) { st.dia = diaSel(); st.sem = lunes(st.dia); }
+    if (st.vista === 'cuentas' && calendario(v) && (v === 'dia' ? st.dia : addD(st.sem, 3)).slice(0, 7) !== st.mes) {
       st.dia = st.mes === hoy().slice(0, 7) ? hoy() : `${st.mes}-01`;
       st.sem = lunes(st.dia);
     }
-    if (v === 'dia' && st.vista === 'semana' && lunes(st.dia) !== st.sem) st.dia = lunes(hoy()) === st.sem ? hoy() : st.sem;
     if (v === 'semana' && st.vista === 'dia') st.sem = lunes(st.dia);
     st.vista = v;
     LS.set('agenda-vista', v);
@@ -547,7 +597,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     render();
   }
   function paso(n) {
-    if (st.vista === 'cuentas') { const [y, m] = st.mes.split('-').map(Number); st.mes = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7); }
+    if (porMes(st.vista)) { const [y, m] = st.mes.split('-').map(Number); st.mes = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7); }
     else if (st.vista === 'dia') { st.dia = addD(st.dia, n); st.sem = lunes(st.dia); }
     else st.sem = addD(st.sem, 7 * n);
     render();
@@ -627,7 +677,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
 
   function abrirCita(o = {}) {
     const c = o.c || null;
-    const f = c ? c.fecha : esF(o.f) ? o.f : st.vista === 'dia' ? st.dia : (lunes(hoy()) === st.sem ? hoy() : st.sem);
+    const f = c ? c.fecha : esF(o.f) ? o.f : st.vista === 'dia' ? st.dia : st.vista === 'mes' ? diaSel() : (lunes(hoy()) === st.sem ? hoy() : st.sem);
     const h = c ? c.hora : esH(o.h) ? o.h : '';
     const act = [...P.values()].filter(p => p.activo).sort(porNombre);
     const sel = c ? c.pid : (o.pid || (act.length ? '' : '+'));
@@ -666,7 +716,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
       const mismo = f === c0.fecha && h === c0.hora;
       dlg.close();
       aplicar(cambiosMover(c0, f, h, { dur, nota }), mismo ? `Cita de ${nom(c0)} actualizada` : `Cita de ${nom(c0)} movida al ${DIASL[dow(f) - 1]} ${pd(f).getDate()}, ${h12(h)}`);
-      st.dia = f; st.sem = lunes(f); render();
+      seguir(f); render();
       return;
     }
     const cambios = [];
@@ -692,7 +742,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
       dlg.close();
       aplicar(cambios, `Cita de ${p.nombre}: ${fCorta(f)}, ${h12(h)}`);
     }
-    st.dia = f; st.sem = lunes(f); render();
+    seguir(f); render();
   }
 
   const firma = ds => ds.slice().sort((a, b) => a.d - b.d).map(s => `${s.d}@${s.hora}@${s.dur}`).join('|');
@@ -819,23 +869,24 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     if (t.closest('a')) return;
     let x;
     if ((x = t.closest('[data-accion]'))) { if (st.listo) acciones[x.dataset.accion]?.(); return; }
-    if ((x = t.closest('[data-ir]'))) { st.dia = x.dataset.ir; ver('dia'); window.scrollTo(0, 0); return; }
-    if ((x = t.closest('[data-dia]'))) { st.dia = x.dataset.dia; render(); return; }
+    if ((x = t.closest('[data-ir]'))) { st.dia = x.dataset.ir; st.sem = lunes(st.dia); st.mes = st.dia.slice(0, 7); ver('dia'); window.scrollTo(0, 0); return; }
+    if ((x = t.closest('[data-dia]'))) { seguir(x.dataset.dia); render(); return; }
     if ((x = t.closest('[data-add]'))) { abrirCita({ f: x.dataset.add }); return; }
     if ((x = t.closest('[data-st]'))) { const k = x.closest('[data-id]'), c = k && buscar(k.dataset.id, k.dataset.f); if (c) cambiarEstado(c, c.estado === x.dataset.st ? 'pendiente' : x.dataset.st); return; }
     if ((x = t.closest('[data-id]'))) { const c = buscar(x.dataset.id, x.dataset.f); if (c) abrirVer(c); return; }
     if ((x = t.closest('[data-pid]'))) { const p = P.get(x.dataset.pid); if (p) abrirPac(p); return; }
+    if ((x = t.closest('[data-nueva]'))) { abrirCita({ f: x.dataset.nueva }); return; }
     if ((x = t.closest('.col'))) {
       const r = x.getBoundingClientRect(), m = st.ini * 60 + Math.floor((e.clientY - r.top) / H * 2) * 30;
       abrirCita({ f: x.dataset.f, h: hhmm(Math.min(Math.max(m, 0), 23 * 60 + 30)) });
     }
   }, on);
 
-  /* arrastrar una cita con el mouse en la vista semanal */
+  /* arrastrar una cita con el mouse: en la semana cambia el día y la hora; en el mes, solo el día */
   main.addEventListener('pointerdown', e => {
-    const ev = e.target.closest('.ev');
+    const ev = e.target.closest('.ev, .me');
     if (!ev || e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag = { ev, col: ev.closest('.col'), x: e.clientX, y: e.clientY, off: e.clientY - ev.getBoundingClientRect().top, mov: false, id: ev.dataset.id, f: ev.dataset.f, dest: null };
+    drag = { mes: ev.classList.contains('me'), ev, col: ev.closest('.col'), x: e.clientX, y: e.clientY, off: e.clientY - ev.getBoundingClientRect().top, mov: false, id: ev.dataset.id, f: ev.dataset.f, dest: null, celda: null };
     try { ev.setPointerCapture(e.pointerId); } catch { /* el puntero ya se soltó */ }
   }, on);
   window.addEventListener('pointermove', e => {
@@ -843,6 +894,13 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     if (!drag.mov && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
     drag.mov = true;
     drag.ev.classList.add('arr');
+    if (drag.mes) {
+      drag.ev.style.transform = `translate(${e.clientX - drag.x}px,${e.clientY - drag.y}px)`;
+      const celda = document.elementFromPoint(e.clientX, e.clientY)?.closest('.md') || null;
+      if (celda !== drag.celda) { drag.celda?.classList.remove('sobre'); celda?.classList.add('sobre'); drag.celda = celda; }
+      drag.dest = celda ? { f: celda.dataset.f, h: '' } : null;
+      return;
+    }
     const cols = $$('.col', main);
     const col = cols.find(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }) || drag.dcol || drag.col;
     drag.dcol = col;
@@ -857,8 +915,9 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
     const d = drag; drag = null;
     if (d.mov) {
       soltado = Date.now();
-      const c = buscar(d.id, d.f);
-      if (c && d.dest && (d.dest.f !== c.fecha || d.dest.h !== c.hora)) { mover(c, d.dest.f, d.dest.h); return; }
+      // En el mes se suelta sobre un día y la cita conserva su hora.
+      const c = buscar(d.id, d.f), dest = c && d.dest ? { f: d.dest.f, h: d.dest.h || c.hora } : null;
+      if (dest && (dest.f !== c.fecha || dest.h !== c.hora)) { mover(c, dest.f, dest.h); return; }
       render(); return;
     }
     if (pend) { pend = false; render(); }
@@ -907,7 +966,7 @@ export function iniciarAgenda(raiz, { almacen, correo = '', salir = () => {} }) 
   $('#prev').onclick = () => paso(-1);
   $('#next').onclick = () => paso(1);
   $('#hoy').onclick = irHoy;
-  $('#ir').onchange = e => { const f = e.target.value; if (!esF(f)) return; if (st.vista === 'cuentas') st.mes = f.slice(0, 7); else { st.dia = f; st.sem = lunes(f); } render(); };
+  $('#ir').onchange = e => { const f = e.target.value; if (!esF(f)) return; if (porMes(st.vista)) st.mes = f.slice(0, 7); if (st.vista !== 'cuentas') { st.dia = f; st.sem = lunes(f); } render(); };
   $('#nuevaCita').onclick = () => abrirCita();
   $('#nuevoPac').onclick = () => abrirPac(null);
   $('#buscar').oninput = e => { st.q = e.target.value; render(); };

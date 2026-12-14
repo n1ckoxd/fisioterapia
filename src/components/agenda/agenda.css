@@ -265,3 +265,46 @@
 .agenda-app .cp summary .v{grid-column:3;grid-row:1;margin:0}
 .agenda-app .cp summary .m{grid-column:2/-1;grid-row:2}
 }
+
+/* Vista del mes */
+.agenda-app .mes{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:clip;box-shadow:var(--sh)}
+.agenda-app .mes-h,.agenda-app .mes-b{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.agenda-app .mes-h{border-bottom:1px solid var(--line)}
+.agenda-app .mes-h span{padding:8px 4px;text-align:center;color:var(--mut);font-size:13px;font-weight:700}
+.agenda-app .mes-b{gap:1px;background:var(--line)}
+.agenda-app .md{display:flex;flex-direction:column;gap:3px;min-height:118px;padding:4px 5px 6px;background:var(--card);cursor:copy}
+.agenda-app .md.fuera{background:var(--soft)}
+.agenda-app .md.fuera>*{opacity:.55}
+.agenda-app .md.hoy{background:var(--today)}
+.agenda-app .md.sobre{box-shadow:inset 0 0 0 2px var(--acc)}
+.agenda-app .mn{align-self:flex-start;display:grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.agenda-app .mn:hover{background:var(--soft)}
+.agenda-app .md.hoy .mn{background:var(--pri);color:var(--pri-ink)}
+.agenda-app .me{display:flex;align-items:center;gap:5px;width:100%;min-height:26px;padding:2px 6px;border:0;border-radius:7px;background:linear-gradient(var(--t),var(--t)),var(--card);color:var(--ink);font-size:13px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.agenda-app .me:hover{box-shadow:inset 0 0 0 1px var(--b)}
+.agenda-app .me .dot{width:8px;height:8px}
+.agenda-app .me .i{width:14px;height:14px;color:var(--ok)}
+.agenda-app .me .h{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
+.agenda-app .me .n{overflow:hidden;text-overflow:ellipsis}
+.agenda-app .me.cancelada{opacity:.5}
+.agenda-app .me.cancelada .n{text-decoration:line-through}
+.agenda-app .me.falto{background:repeating-linear-gradient(135deg,var(--badb) 0 6px,transparent 6px 12px),linear-gradient(var(--t),var(--t)),var(--card)}
+.agenda-app .me.arr{position:relative;z-index:7;pointer-events:none;box-shadow:0 10px 24px rgba(4,67,76,.3)}
+.agenda-app .vermas{align-self:flex-start;min-height:26px;padding:0 6px;border:0;border-radius:7px;background:none;color:var(--mut);font-size:13px;font-weight:700}
+.agenda-app .vermas:hover{background:var(--soft);color:var(--ink)}
+/* en pantallas medianas las celdas son angostas: más espacio para el nombre */
+@media (max-width:1100px){.agenda-app .md{padding:3px 3px 5px}.agenda-app .me{gap:3px;padding:2px 4px;font-size:12px}.agenda-app .me .dot{display:none}}
+/* en el celular: puntitos por cita y la lista del día elegido debajo */
+.agenda-app .mes.cel .mes-h span{padding:6px 0;font-size:12px}
+.agenda-app .mc{display:grid;justify-items:center;align-content:start;gap:3px;min-height:54px;padding:5px 1px 6px;border:0;background:var(--card);color:var(--ink)}
+.agenda-app .mc b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.agenda-app .mc.fuera{background:var(--soft)}
+.agenda-app .mc.fuera>*{opacity:.5}
+.agenda-app .mc.hoy b{box-shadow:inset 0 0 0 2px var(--acc)}
+.agenda-app .mc.sel b{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+.agenda-app .pts{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:36px;min-height:6px}
+.agenda-app .pts i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--acc))}
+.agenda-app .pts i.mas{background:var(--mut)}
+.agenda-app .mes-dia{margin-top:12px}
+.agenda-app .mes-dia .bts{padding:4px 12px 12px}
+@media (max-width:400px){.agenda-app .tabs button{padding:0 3px;font-size:13px}}
