@@ -23,12 +23,21 @@ export async function loginAction(formData: FormData) {
     return { error: 'Credenciales inválidas' };
   }
 
+  // Solo se vuelve a destinos conocidos de la web (nunca a una dirección que venga de fuera).
+  const destino = formData.get('next') === '/agenda' ? '/agenda' : '/admin';
+
   revalidatePath('/', 'layout');
-  redirect('/admin');
+  redirect(destino);
 }
 
 export async function logoutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect('/login');
+}
+
+export async function salirDeAgendaAction() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect('/login?next=/agenda');
 }

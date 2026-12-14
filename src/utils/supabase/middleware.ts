@@ -36,21 +36,30 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Proteger rutas /admin
-  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin');
-  
-  if (isAdminRoute && !user) {
+  const ruta = request.nextUrl.pathname;
+  const esAgenda = ruta === '/agenda' || ruta.startsWith('/agenda/');
+
+  // Proteger rutas /admin y la agenda privada
+  if ((ruta.startsWith('/admin') || esAgenda) && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
-    return NextResponse.redirect(loginUrl);
+    loginUrl.search = esAgenda ? '?next=/agenda' : '';
+    return conCookies(NextResponse.redirect(loginUrl), supabaseResponse);
   }
 
-  // Si estamos en login y ya hay sesión, redirigir a admin
-  if (request.nextUrl.pathname === '/login' && user) {
-    const adminUrl = request.nextUrl.clone();
-    adminUrl.pathname = '/admin';
-    return NextResponse.redirect(adminUrl);
+  // Si estamos en login y ya hay sesión, ir a la agenda (si venía de ahí) o al panel
+  if (ruta === '/login' && user) {
+    const destino = request.nextUrl.clone();
+    destino.pathname = request.nextUrl.searchParams.get('next') === '/agenda' ? '/agenda' : '/admin';
+    destino.search = '';
+    return conCookies(NextResponse.redirect(destino), supabaseResponse);
   }
 
   return supabaseResponse;
+}
+
+// Una redirección también debe llevar las cookies de sesión que Supabase acaba de renovar.
+function conCookies(respuesta: NextResponse, origen: NextResponse) {
+  origen.cookies.getAll().forEach((cookie) => respuesta.cookies.set(cookie));
+  return respuesta;
 }

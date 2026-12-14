@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Lock } from 'lucide-react';
 import { loginAction } from '@/app/actions/auth';
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<'/login'>) {
+  // Quien viene de fisiosphereperu.com.pe/agenda vuelve a la agenda al entrar.
+  const paraAgenda = use(searchParams).next === '/agenda';
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -36,16 +38,17 @@ export default function LoginPage() {
           </div>
         </div>
         <h2 className="mt-2 text-center text-3xl font-extrabold text-neutral-900">
-          Panel de Administración
+          {paraAgenda ? 'Agenda de pacientes' : 'Panel de Administración'}
         </h2>
         <p className="mt-2 text-center text-sm text-neutral-600">
-          Clínica FisioSphere
+          {paraAgenda ? 'Entra con el correo y la contraseña que te dieron' : 'Clínica FisioSphere'}
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-2xl sm:px-10 border border-neutral-100">
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {paraAgenda && <input type="hidden" name="next" value="/agenda" />}
             {error && (
               <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-medium text-center">
                 {error}

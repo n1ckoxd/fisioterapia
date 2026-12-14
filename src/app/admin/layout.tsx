@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Users, Calendar, FileText, Settings, LogOut, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, Calendar, FileText, Settings, LogOut, MessageSquare } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import { logoutAction } from '@/app/actions/auth';
 
@@ -27,7 +27,7 @@ export default async function AdminLayout({
     { name: 'Citas', href: '/admin/citas', icon: Calendar },
     { name: 'Mensajes', href: '/admin/mensajes', icon: MessageSquare },
     { name: 'Blog', href: '/admin/blog', icon: FileText },
-    { name: 'Pacientes', href: '/admin/pacientes', icon: Users },
+    { name: 'Agenda de pacientes', href: '/agenda', icon: CalendarDays },
     { name: 'Configuración', href: '/admin/configuracion', icon: Settings },
   ];
 

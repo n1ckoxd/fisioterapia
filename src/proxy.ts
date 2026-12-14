@@ -39,5 +39,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Solo las rutas que necesitan sesión. Las páginas públicas no pasan por aquí,
   // así no esperan una consulta a Supabase en cada visita (mejor velocidad y SEO).
-  matcher: ['/admin/:path*', '/login'],
+  matcher: ['/admin/:path*', '/agenda/:path*', '/login'],
 };

@@ -7,6 +7,7 @@ import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { Analytics } from "@/components/seo/Analytics";
 import { SiteSchema } from "@/components/seo/JsonLd";
 import PageTransition from "@/components/ui/PageTransition";
+import SoloSitio from "@/components/ui/SoloSitio";
 import { empresaInfo } from "@/lib/data";
 
 const inter = Inter({
@@ -102,13 +103,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <a href="#contenido" className="skip-link">Saltar al contenido</a>
         <SiteSchema />
-        <Header />
+        <SoloSitio>
+          <Header />
+        </SoloSitio>
         <main id="contenido" className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>
-        <Footer />
-        <WhatsAppButton />
-        <Analytics />
+        <SoloSitio>
+          <Footer />
+          <WhatsAppButton />
+          <Analytics />
+        </SoloSitio>
       </body>
     </html>
   );
