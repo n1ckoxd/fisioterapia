@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
+import { mensajeDeLogin, SIN_CONFIGURAR, supabaseConfigurado } from '@/utils/supabase/mensajes';
 
 export async function loginAction(formData: FormData) {
   const email = formData.get('email') as string;
@@ -10,6 +11,12 @@ export async function loginAction(formData: FormData) {
 
   if (!email || !password) {
     return { error: 'Por favor, ingresa email y contraseña' };
+  }
+
+  // Sin estos datos la web usa una dirección de relleno y ningún correo podría entrar.
+  if (!supabaseConfigurado()) {
+    console.error('Login: la web se construyó sin NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY.');
+    return { error: SIN_CONFIGURAR };
   }
 
   const supabase = await createClient();
@@ -20,7 +27,8 @@ export async function loginAction(formData: FormData) {
   });
 
   if (error) {
-    return { error: 'Credenciales inválidas' };
+    console.error('Login falló:', error.code ?? error.name, error.status ?? '');
+    return { error: mensajeDeLogin(error) };
   }
 
   // Solo se vuelve a destinos conocidos de la web (nunca a una dirección que venga de fuera).
