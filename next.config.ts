@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Servicios que ya no se ofrecen: su página antigua lleva a la lista de servicios.
+  async redirects() {
+    return [
+      { source: '/servicios/puncion-seca', destination: '/servicios', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

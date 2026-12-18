@@ -1048,7 +1048,6 @@ const categoriaPorServicio: Record<string, string> = {
   "dolor-cervical": "Dolor de espalda y cuello",
   "terapia-manual": "Dolor de espalda y cuello",
   "masoterapia": "Dolor de espalda y cuello",
-  "puncion-seca": "Consejos",
   "electroterapia": "Consejos",
 };
 

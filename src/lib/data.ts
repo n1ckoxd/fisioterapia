@@ -171,30 +171,6 @@ export const servicios: Servicio[] = [
     metaDescription: "Especialistas en dolor cervical y tortícolis. Técnicas manuales avanzadas y ejercicio terapéutico. Recupera la movilidad de tu cuello. Pide cita ahora."
   },
   {
-    slug: "puncion-seca",
-    nombre: "Punción Seca",
-    descripcionCorta: "Tratamiento invasivo mínimo para eliminar puntos gatillo miofasciales y aliviar el dolor muscular crónico.",
-    descripcionLarga: "La punción seca es una técnica invasiva mínima altamente efectiva para el tratamiento de los puntos gatillo miofasciales. Consiste en la inserción de una aguja de acupuntura en el punto gatillo del músculo para desactivarlo y reducir el dolor. Es una técnica segura realizada por fisioterapeutas especializados y con formación específica en esta técnica.",
-    icono: "Syringe",
-    beneficios: [
-      "Alivio rápido del dolor muscular",
-      "Desactivación de puntos gatillo",
-      "Mejora de la movilidad",
-      "Reducción de la tensión muscular",
-      "Complemento ideal a la terapia manual",
-      "Resultados desde la primera sesión"
-    ],
-    tratamiento: "Tras localizar los puntos gatillo mediante palpación, se inserta una aguja fina en el punto gatillo para provocar una respuesta de espasmo local que desactiva el punto. Se complementa con estiramientos y terapia manual.",
-    duracion: "Las sesiones de punción seca duran entre 45 y 60 minutos. Normalmente se necesitan entre 3 y 6 sesiones.",
-    faqs: [
-      { pregunta: "¿La punción seca duele?", respuesta: "Puedes sentir una pequeña molestia al insertar la aguja, similar a un pinchazo. La respuesta de espasmo local puede ser incómoda pero breve. La mayoría de pacientes toleran bien la técnica." },
-      { pregunta: "¿Es lo mismo que acupuntura?", respuesta: "No, aunque se utilizan agujas similares, la punción seca se basa en la anatomía y fisiología occidental, mientras que la acupuntura se basa en la medicina tradicional china." },
-      { pregunta: "¿Tiene efectos secundarios?", respuesta: "Los efectos secundarios son leves y temporales: dolor local post-punción durante 24-48 horas y ocasionalmente un pequeño hematoma." }
-    ],
-    metaTitle: "Punción Seca en Lima | FisioSphere",
-    metaDescription: "Punción seca profesional para eliminar puntos gatillo y dolor muscular. Técnica segura y efectiva con resultados desde la primera sesión. Reserva tu cita."
-  },
-  {
     slug: "masoterapia",
     nombre: "Masoterapia",
     descripcionCorta: "Masaje terapéutico profesional para aliviar tensiones, contracturas y mejorar tu bienestar general.",
@@ -547,15 +523,6 @@ export const testimonios: Testimonio[] = [
     fecha: "2024-09-18"
   },
   {
-    id: 4,
-    nombre: "David López Fernández",
-    edad: 28,
-    servicio: "Punción Seca",
-    texto: "Tenía contracturas cervicales que me causaban dolores de cabeza constantes. Con las sesiones de punción seca y terapia manual, el alivio fue casi inmediato. Llevo 3 meses sin dolores de cabeza. ¡Totalmente recomendable!",
-    estrellas: 5,
-    fecha: "2024-08-10"
-  },
-  {
     id: 5,
     nombre: "Laura Sánchez Pérez",
     edad: 38,
@@ -610,7 +577,7 @@ export const faqsGenerales: FAQ[] = [
   },
   {
     pregunta: "¿Quiénes son los fisioterapeutas?",
-    respuesta: "Nuestro equipo está formado por licenciados en Terapia Física y Rehabilitación, profesionales universitarios con 5 años de formación, y por una psicóloga clínica colegiada."
+    respuesta: "Nuestro equipo está conformado por la Lic. Ivon Serrano y la Lic. Alejandra Cruz, especializadas en Fisioterapia Pediátrica; el Lic. Miguel Álvarez, especializado en el área de neurología y geriatría; y nuestra psicóloga clínica, Shirley Wong."
   },
   {
     pregunta: "¿Necesito cita previa?",
@@ -634,7 +601,7 @@ export const faqsGenerales: FAQ[] = [
   },
   {
     pregunta: "¿Ofrecen fisioterapia a domicilio?",
-    respuesta: "Sí, es nuestra modalidad más solicitada. Atendemos a domicilio en Jesús María, San Isidro, Miraflores, Surco, San Borja, La Molina, Magdalena, Lince, San Miguel, Pueblo Libre y Barranco. También puedes venir a nuestra sede en Av. General Garzón 2318, Jesús María."
+    respuesta: "Sí, es nuestra modalidad más solicitada. Atendemos a domicilio en Jesús María, San Isidro, Miraflores, Surco, San Borja, La Molina, Magdalena, Lince, San Miguel, Pueblo Libre, Barranco y Chorrillos. También puedes venir a nuestra sede en Av. General Garzón 2318, Jesús María."
   },
   {
     pregunta: "¿Qué debo llevar a mi primera cita?",
@@ -700,7 +667,7 @@ export const equipo: MiembroEquipo[] = [
   },
   {
     slug: "miguel-alvarez",
-    nombre: "Lic. Miguel Alvarez",
+    nombre: "Lic. Miguel Álvarez",
     tituloProfesional: "Licenciado en Terapia Física y Rehabilitación",
     cargo: "Especialista en Fisioterapia Geriátrica y Rehabilitación Funcional",
     frase: "Movimiento que transforma, bienestar que perdura",
@@ -804,6 +771,7 @@ export const empresaInfo = {
     "San Miguel",
     "Pueblo Libre",
     "Barranco",
+    "Chorrillos",
   ],
   redesSociales: {
     instagram: "https://instagram.com/fisiosphere.peru",
